@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI TEAM APP - Draft Mode</title>
+<style>
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: #0f172a; color: #f8fafc; padding: 14px; }
+  .header { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 12px 16px; border-radius: 14px; border: 1px solid #334155; }
+  .header h1 { margin: 0; font-size: 18px; color: #38bdf8; }
+  .badge { background: #f59e0b; color: #000; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; }
+  .btn-icon { background: #334155; color: #fff; border: none; padding: 8px 12px; border-radius: 10px; font-size: 14px; cursor: pointer; }
+  .settings-box { display: none; background: #1e293b; padding: 14px; border-radius: 14px; margin-top: 10px; border: 1px solid #475569; }
+  .settings-box input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #64748b; background: #0f172a; color: #fff; margin: 8px 0; }
+  .agents-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .agent-card { background: #1e293b; border: 2px solid #334155; border-radius: 14px; padding: 12px; transition: 0.2s; }
+  .agent-card.active { border-color: #22c55e; background: #14532d33; }
+  .agent-title { font-weight: 700; font-size: 14px; color: #38bdf8; display: flex; justify-content: space-between; }
+  .agent-desc { font-size: 12px; color: #cbd5e1; margin-top: 4px; }
+  .platform-row { display: flex; gap: 8px; margin-top: 12px; }
+  .plat-btn { flex: 1; padding: 10px; border: none; border-radius: 10px; font-weight: 700; color: #fff; cursor: pointer; font-size: 13px; }
+  .yt { background: #dc2626; } .fb { background: #2563eb; } .ig { background: #db2777; }
+  .plat-btn.selected { outline: 3px solid #facc15; }
+  .captions-box { background: #020617; border: 1px solid #334155; border-radius: 14px; padding: 12px; margin-top: 12px; min-height: 95px; max-height: 150px; overflow-y: auto; font-size: 14px; line-height: 1.5; }
+  .call-controls { display: flex; gap: 10px; margin-top: 12px; }
+  .call-btn { flex: 1; padding: 14px; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; color: #fff; }
+  .start-call { background: #16a34a; }
+  .end-call { background: #dc2626; }
+  .text-input-row { display: flex; gap: 8px; margin-top: 12px; }
+  .text-input-row input { flex: 1; padding: 12px; border-radius: 12px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 14px; }
+  .send-btn { background: #0284c7; color: #fff; border: none; padding: 0 18px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+  .draft-box { background: #1e293b; border: 1px solid #475569; border-radius: 14px; padding: 12px; margin-top: 12px; }
+  .draft-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: #facc15; }
+  textarea { width: 100%; height: 110px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 10px; padding: 10px; font-size: 14px; }
+  .approve-btn { width: 100%; margin-top: 8px; padding: 12px; background: #eab308; color: #000; border: none; border-radius: 10px; font-weight: 800; font-size: 15px; cursor: pointer; }
+  .note { font-size: 11px; color: #94a3b8; margin-top: 10px; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>🤖 AI TEAM APP</h1>
+    <span class="badge">DRAFT MODE (सुरक्षित)</span>
+  </div>
+  <button class="btn-icon" onclick="toggleSettings()">⚙️ सेटिंग (API Key)</button>
+</div>
+
+<div class="settings-box" id="settingsBox">
+  <div style="font-size:13px; color:#38bdf8; font-weight:700;">🔑 अपनी Gemini API Key यहाँ डालें:</div>
+  <input type="password" id="apiKeyInput" placeholder="AIzaSy... वाली Key पेस्ट करें">
+  <button class="send-btn" style="padding:10px; width:100%;" onclick="saveKey()">Key सुरक्षित सेव करें</button>
+  <div style="font-size:11px; color:#94a3b8; margin-top:6px;">नोट: आपकी Key सिर्फ़ आपके फ़ोन के ब्राउज़र में सुरक्षित रहेगी।</div>
+</div>
+
+<div class="agents-grid">
+  <div class="agent-card active" id="agent-manager">
+    <div class="agent-title">1. MANAGER <span>🧠</span></div>
+    <div class="agent-desc">पूरी टीम संभाले और काम बाँटे</div>
+  </div>
+  <div class="agent-card" id="agent-gmail">
+    <div class="agent-title">2. GMAIL AGENT <span>✉️</span></div>
+    <div class="agent-desc">ईमेल और जवाब का ड्राफ्ट बनाए</div>
+  </div>
+  <div class="agent-card" id="agent-editor">
+    <div class="agent-title">3. EDITOR <span>🎬</span></div>
+    <div class="agent-desc">वीडियो आइडिया, टाइटल व कैप्शन</div>
+  </div>
+  <div class="agent-card" id="agent-analyst">
+    <div class="agent-title">4. ANALYST <span>📊</span></div>
+    <div class="agent-desc">व्यूज और रीच का विश्लेषण करे</div>
+  </div>
+</div>
+
+<div class="platform-row">
+  <button class="plat-btn yt selected" onclick="selectPlatform('YouTube', this)">▶️ YouTube</button>
+  <button class="plat-btn fb" onclick="selectPlatform('Facebook', this)">📘 Facebook</button>
+  <button class="plat-btn ig" onclick="selectPlatform('Instagram', this)">📸 Instagram</button>
+</div>
+
+<div class="captions-box" id="captionsBox">
+  <div style="color:#38bdf8;"><b>MANAGER:</b> नमस्ते भाई! पहले ऊपर <b>⚙️ सेटिंग</b> में अपनी Gemini API Key डाल दें, फिर <b>कॉल शुरू करें</b> दबाकर हिंदी में बोलें या नीचे लिखकर पूछें।</div>
+</div>
+
+<div class="call-controls">
+  <button class="call-btn start-call" onclick="startVoiceCall()">📞 कॉल शुरू करें (बोलें)</button>
+  <button class="call-btn end-call" onclick="stopVoiceCall()">📴 कॉल बंद करें</button>
+</div>
+
+<div class="text-input-row">
+  <input type="text" id="userText" placeholder="यहाँ हिंदी में लिखकर पूछें...">
+  <button class="send-btn" onclick="handleUserMessage()">भेजें</button>
+</div>
+
+<div class="draft-box">
+  <div class="draft-header">
+    <span>📝 तैयार ड्राफ्ट (कच्चा मसौदा)</span>
+    <span id="activePlatLabel">YouTube</span>
+  </div>
+  <textarea id="draftArea" placeholder="बातचीत के बाद आपका ड्राफ्ट यहाँ तैयार होगा..."></textarea>
+  <button class="approve-btn" onclick="approveAndCopy()">✅ मंज़ूर (ड्राफ्ट कॉपी करें)</button>
+</div>
+
+<div class="note">सुरक्षा नियम: बिना आपकी अनुमति के कहीं कोई ईमेल या पोस्ट नहीं भेजा जाएगा।</div>
+
+<script>
+  let selectedPlatform = 'YouTube';
+  let recognition = null;
+  let isCalling = false;
+
+  window.onload = () => {
+    const saved = localStorage.getItem('gemini_api_key');
+    if (saved) document.getElementById('apiKeyInput').value = saved;
+  };
+
+  function toggleSettings() {
+    const box = document.getElementById('settingsBox');
+    box.style.display = box.style.display === 'block' ? 'none' : 'block';
+  }
+
+  function saveKey() {
+    const key = document.getElementById('apiKeyInput').value.trim();
+    if (!key) { alert('कृपया पहले API Key डालें!'); return; }
+    localStorage.setItem('gemini_api_key', key);
+    alert('API Key सुरक्षित सेव हो गई है!');
+    toggleSettings();
+  }
+
+  function selectPlatform(plat, btn) {
+    selectedPlatform = plat;
+    document.getElementById('activePlatLabel').innerText = plat;
+    document.querySelectorAll('.plat-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  function addCaption(sender, text, color = '#f8fafc') {
+    const box = document.getElementById('captionsBox');
+    box.innerHTML += `<div style="margin-top:6px; color:${color};"><b>${sender}:</b> ${text}</div>`;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function speakHindi(text) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'hi-IN';
+    utter.rate = 1.0;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function highlightAgent(agentId) {
+    document.querySelectorAll('.agent-card').forEach(c => c.classList.remove('active'));
+    document.getElementById(agentId).classList.add('active');
+  }
+
+  function approveAndCopy() {
+    const draft = document.getElementById('draftArea').value.trim();
+    if (!draft) {
+      addCaption('MANAGER', 'भाई, अभी कॉपी करने के लिए कोई ड्राफ्ट तैयार नहीं है।', '#facc15');
+      speakHindi('भाई, अभी कॉपी करने के लिए कोई ड्राफ्ट तैयार नहीं है।');
+      return;
+    }
+    navigator.clipboard.writeText(draft);
+    addCaption('MANAGER', 'मंज़ूर! आपका ड्राफ्ट कॉपी हो गया है। अब आप इसे कहीं भी पेस्ट कर सकते हैं।', '#4ade80');
+    speakHindi('मंज़ूर! आपका ड्राफ्ट कॉपी हो गया है।');
+  }
+
+  function startVoiceCall() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert('आपके मोबाइल ब्राउज़र में सीधे माइक से बोलने की सुविधा नहीं है। कृपया Chrome ब्राउज़र इस्तेमाल करें या नीचे लिखकर पूछें।');
+      return;
+    }
+    recognition = new SpeechRecognition();
+    recognition.lang = 'hi-IN';
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    isCalling = true;
+
+    recognition.onstart = () => {
+      addCaption('सिस्टम', '🎤 माइक चालू है... अब हिंदी में बोलें', '#4ade80');
+    };
+
+    recognition.onresult = (event) => {
+      const spokenText = event.results[0][0].transcript;
+      document.getElementById('userText').value = spokenText;
+      handleUserMessage();
+    };
+
+    recognition.onerror = (e) => {
+      addCaption('सिस्टम', 'आवाज़ साफ़ सुनाई नहीं दी। फिर से कॉल शुरू करें दबाएँ।', '#f87171');
+    };
+
+    recognition.start();
+  }
+
+  function stopVoiceCall() {
+    isCalling = false;
+    if (recognition) recognition.stop();
+    window.speechSynthesis.cancel();
+    addCaption('सिस्टम', '📴 कॉल बंद कर दी गई है।', '#94a3b8');
+  }
+
+  async function handleUserMessage() {
+    const input = document.getElementById('userText');
+    const msg = input.value.trim();
+    if (!msg) return;
+    input.value = '';
+
+    addCaption('आप', msg, '#e2e8f0');
+
+    if (msg.includes('मंज़ूर') || msg.includes('मंजूर')) {
+      approveAndCopy();
+      return;
+    }
+
+    const apiKey = localStorage.getItem('gemini_api_key');
+    if (!apiKey) {
+      const warn = 'भाई, पहले ऊपर सेटिंग बटन दबाकर अपनी Gemini API Key डाल दें।';
+      addCaption('MANAGER', warn, '#facc15');
+      speakHindi(warn);
+      return;
+    }
+
+    let chosenAgent = 'agent-editor';
+    let agentName = 'EDITOR';
+    if (msg.includes('ईमेल') || msg.includes('मेल') || msg.includes('gmail')) {
+      chosenAgent = 'agent-gmail'; agentName = 'GMAIL AGENT';
+    } else if (msg.includes('व्यू') || msg.includes('रीच') || msg.includes('डेटा') || msg.includes('विश्लेषण')) {
+      chosenAgent = 'agent-analyst'; agentName = 'ANALYST';
+    }
+    highlightAgent(chosenAgent);
+    addCaption('MANAGER', `समझ गया! मैं यह काम ${agentName} को दे रहा हूँ...`, '#38bdf8');
+
+    const prompt = `तुम एक AI TEAM APP के एजेंट (${agentName}) हो। यूज़र का चुना हुआ प्लेटफॉर्म ${selectedPlatform} है। यूज़र ने कहा: "${msg}"। 
+    सरल और बोलचाल की हिंदी में जवाब दो। 
+    अपने जवाब को दो हिस्सों में रखो:
+    1. बोलने के लिए छोटा जवाब (2-3 लाइन में)।
+    2. नीचे "---DRAFT---" लिखकर तैयार किया गया पूरा ड्राफ्ट (ईमेल, टाइटल, कैप्शन या विश्लेषण) दो।`;
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      const data = await res.json();
+      if (data.error) {
+        addCaption('सिस्टम', 'API Key में गड़बड़ है: ' + data.error.message, '#f87171');
+        return;
+      }
+      const fullReply = data.candidates[0].content.parts[0].text;
+      const parts = fullReply.split('---DRAFT---');
+      const spokenReply = parts[0].trim();
+      const draftContent = parts[1] ? parts[1].trim() : spokenReply;
+
+      addCaption(agentName, spokenReply, '#4ade80');
+      document.getElementById('draftArea').value = draftContent;
+      speakHindi(spokenReply);
+    } catch (err) {
+      addCaption('सिस्टम', 'इंटरनेट या API से जुड़ने में दिक्कत आई। फिर से कोशिश करें।', '#f87171');
+    }
+  }
+</script>
+</body>
+</html>
